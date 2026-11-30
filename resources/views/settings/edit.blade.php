@@ -22,11 +22,22 @@
         <div class="flash error">@foreach ($errors->all() as $error)<div>{{ $error }}</div>@endforeach</div>
     @endif
 
+    <div class="key-help">
+        <div>
+            <strong>Need an API key?</strong>
+            <ol>
+                <li>Sign in or sign up at platform.claude.com.</li>
+                <li>Open <em>API keys</em> and click <em>Create key</em>.</li>
+                <li>Copy the key (it starts with <code>sk-ant-</code>) and paste it below.</li>
+            </ol>
+        </div>
+        <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener" class="btn accent">Get your Anthropic API key ↗</a>
+    </div>
+
     <label>
         <span>Anthropic API key</span>
         <input type="password" name="anthropic_api_key" autocomplete="off" placeholder="{{ $connected ? 'Saved: '.$maskedKey.' (leave blank to keep)' : 'sk-ant-…' }}">
         <small class="muted">
-            Create a key at <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a>.
             It's stored encrypted in the database.
             @if ($keyFromEnv) The key in use right now comes from the <code>ANTHROPIC_API_KEY</code> environment variable. @endif
         </small>

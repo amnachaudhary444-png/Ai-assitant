@@ -21,7 +21,7 @@
         <div class="flash">{{ session('status') }}</div>
     @endif
     @if (! \App\Services\ClaudeService::isConfigured() && ! request()->routeIs('settings.*'))
-        <div class="flash warn">Claude isn't connected yet. <a href="{{ route('settings.edit') }}">Add your Anthropic API key in Settings</a> to test assistants.</div>
+        <div class="flash warn">Claude isn't connected yet. <a href="{{ route('settings.edit') }}">Add your Anthropic API key in Settings</a> to test assistants. Don't have one? <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">Get an API key ↗</a></div>
     @endif
 
     @yield('content')

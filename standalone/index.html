@@ -60,7 +60,7 @@ output { font-weight: 400; color: var(--muted); margin-left: 6px; }
 .btn.link { background: none; border: 0; padding: 0; }
 .danger { color: var(--red); }
 .danger-zone { margin-top: 16px; text-align: right; }
-.badge { display: inline-block; font-size: .75rem; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: var(--bg); border: 1px solid var(--border); color: var(--muted); }
+.badge { display: inline-block; white-space: nowrap; font-size: .75rem; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: var(--bg); border: 1px solid var(--border); color: var(--muted); }
 .badge.green { background: var(--green-bg); color: var(--green); border-color: transparent; }
 .badge.amber { background: var(--amber-bg); color: var(--amber); border-color: transparent; }
 .flash { padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; background: var(--green-bg); color: var(--green); }
@@ -86,7 +86,13 @@ output { font-weight: 400; color: var(--muted); margin-left: 6px; }
 @keyframes blink { 50% { opacity: .2; } }
 .chat-input { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--border); }
 .chat-input textarea { resize: none; max-height: 120px; }
+#settings-errors:empty, #form-errors:empty { display: none; }
+.key-help { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 16px; border: 1px dashed var(--border); border-radius: 10px; background: var(--bg); }
+.key-help ol { margin: 6px 0 0; padding-left: 20px; color: var(--muted); font-size: .9rem; }
+.key-help .btn { white-space: nowrap; flex-shrink: 0; }
+.key-help .btn:hover { text-decoration: none; }
 @media (max-width: 640px) {
+    .key-help { flex-direction: column; align-items: flex-start; }
     .grid { grid-template-columns: 1fr; }
     .topbar { padding: 0 16px; }
     .chat { right: 0; bottom: 0; width: 100%; height: 100%; max-height: 100%; border-radius: 0; }
@@ -160,7 +166,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const options = (map, selected) => Object.entries(map).map(([v, l]) => `<option value="${v}" ${v === selected ? 'selected' : ''}>${esc(l)}</option>`).join('');
 let flash = null;
 const takeFlash = () => { const f = flash; flash = null; return f ? `<div class="flash ${f.type || ''}">${esc(f.text)}</div>` : ''; };
-const keyWarning = () => settings.apiKey ? '' : `<div class="flash warn">Claude isn't connected yet. <a href="#/settings">Add your Anthropic API key in Settings</a> to test assistants.</div>`;
+const keyWarning = () => settings.apiKey ? '' : `<div class="flash warn">Claude isn't connected yet. <a href="#/settings">Add your Anthropic API key in Settings</a> to test assistants. Don't have one? <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">Get an API key ↗</a></div>`;
 const timeAgo = (iso) => {
     const s = Math.round((Date.now() - new Date(iso)) / 1000);
     if (s < 60) return 'just now';
@@ -321,10 +327,20 @@ function renderSettings() {
                 ${k ? '<span class="badge green">API key saved</span>' : '<span class="badge">Not connected</span>'}
             </div>
             <div id="settings-errors"></div>
+            <div class="key-help">
+                <div>
+                    <strong>Need an API key?</strong>
+                    <ol>
+                        <li>Sign in or sign up at platform.claude.com.</li>
+                        <li>Open <em>API keys</em> and click <em>Create key</em>.</li>
+                        <li>Copy the key (it starts with <code>sk-ant-</code>) and paste it below.</li>
+                    </ol>
+                </div>
+                <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener" class="btn accent">Get your Anthropic API key ↗</a>
+            </div>
             <label><span>Anthropic API key</span>
                 <input type="password" name="apiKey" autocomplete="off" placeholder="${k ? `Saved: ${esc(masked)} (leave blank to keep)` : 'sk-ant-…'}">
-                <small class="muted">Create a key at <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a>.
-                This standalone page keeps the key in this browser's local storage and sends it straight to Anthropic. Only use it on your own computer.</small></label>
+                <small class="muted">This standalone page keeps the key in this browser's local storage and sends it straight to Anthropic. Only use it on your own computer.</small></label>
             <label><span>Default model</span><select name="defaultModel">${options(MODELS, settings.defaultModel)}</select>
                 <small class="muted">Used by assistants that don't pick their own model.</small></label>
             <div class="actions">
