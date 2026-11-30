@@ -39,6 +39,10 @@ You can also set `ANTHROPIC_API_KEY` in `.env` instead; a key saved in Settings 
 
 Chat requests use the Anthropic PHP SDK (`anthropic-ai/sdk`) with streaming. They also turn on server-side refusal fallbacks (`fallbacks: "default"`): if the chosen model declines a request, the API retries it on a substitute model.
 
+## Standalone version (no PHP needed)
+
+`standalone/index.html` is a single-file version of the same app. Open it in a browser: assistants and settings are saved in that browser's local storage, and the Test chat calls Claude directly from the page with the Anthropic JavaScript SDK. Because the API key is stored in the browser, use it only on your own computer; the Laravel app is the version to put on a server.
+
 ## Code map
 
 - `app/Services/ClaudeService.php`: builds the system prompt, streams replies and maps API errors to readable messages

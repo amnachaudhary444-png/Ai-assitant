@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Assistant Builder</title>
+<style>
+:root {
+    --bg: #f6f7f9; --surface: #ffffff; --text: #1d2330; --muted: #6b7280; --border: #e3e6eb;
+    --primary: #4f46e5; --accent: #0f766e;
+    --green-bg: #dcfce7; --green: #166534; --amber-bg: #fef3c7; --amber: #92400e;
+    --red: #b91c1c; --red-bg: #fee2e2; --bubble-bot: #f0f1f4;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #11141a; --surface: #1a1e26; --text: #e6e8ec; --muted: #9aa1ad; --border: #2c323d;
+        --primary: #6366f1; --accent: #14b8a6;
+        --green-bg: #14321f; --green: #86efac; --amber-bg: #3a2a0c; --amber: #fcd34d;
+        --red: #fca5a5; --red-bg: #3b1414; --bubble-bot: #242a35;
+    }
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+a { color: var(--primary); text-decoration: none; cursor: pointer; }
+a:hover { text-decoration: underline; }
+h1 { font-size: 1.6rem; margin: .2rem 0; }
+h2 { font-size: 1.15rem; margin: 0 0 .25rem; }
+.topbar { display: flex; align-items: center; justify-content: space-between; padding: 0 24px; height: 56px; background: var(--surface); border-bottom: 1px solid var(--border); }
+.brand { font-weight: 700; color: var(--text); }
+.topbar nav a { margin-left: 20px; color: var(--muted); font-weight: 500; }
+.topbar nav a.active { color: var(--text); }
+.container { max-width: 860px; margin: 0 auto; padding: 28px 16px 120px; }
+.page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 18px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+.card.empty { padding: 48px; text-align: center; }
+.list .row { display: flex; justify-content: space-between; gap: 16px; padding: 16px 20px; border-bottom: 1px solid var(--border); color: var(--text); }
+.list .row:last-child { border-bottom: 0; }
+.list .row:hover { background: var(--bg); text-decoration: none; }
+.row-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+.form { padding: 24px; display: flex; flex-direction: column; gap: 18px; }
+.form label { display: flex; flex-direction: column; gap: 6px; }
+.form label > span { font-weight: 600; }
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+input[type=text], input[type=number], input[type=password], select, textarea {
+    font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 9px 11px; width: 100%;
+}
+textarea { resize: vertical; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--primary); outline-offset: -1px; }
+input[type=range] { width: 100%; accent-color: var(--primary); }
+output { font-weight: 400; color: var(--muted); margin-left: 6px; }
+.muted { color: var(--muted); }
+.small, small { font-size: .85rem; }
+.actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: 18px; }
+.btn { font: inherit; font-weight: 600; padding: 9px 18px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; }
+.btn:hover { filter: brightness(.97); }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn.accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn.link { background: none; border: 0; padding: 0; }
+.danger { color: var(--red); }
+.danger-zone { margin-top: 16px; text-align: right; }
+.badge { display: inline-block; font-size: .75rem; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: var(--bg); border: 1px solid var(--border); color: var(--muted); }
+.badge.green { background: var(--green-bg); color: var(--green); border-color: transparent; }
+.badge.amber { background: var(--amber-bg); color: var(--amber); border-color: transparent; }
+.flash { padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; background: var(--green-bg); color: var(--green); }
+.flash.warn { background: var(--amber-bg); color: var(--amber); }
+.flash.error { background: var(--red-bg); color: var(--red); margin: 0; }
+.flash a { color: inherit; text-decoration: underline; }
+.integration-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.integration-head p { margin: 0; }
+.chat { position: fixed; right: 24px; bottom: 24px; width: 380px; height: 560px; max-height: calc(100vh - 48px);
+    display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; box-shadow: 0 12px 40px rgba(0,0,0,.18); overflow: hidden; z-index: 50; }
+.hidden { display: none !important; }
+.chat-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: var(--primary); color: #fff; }
+.icon-btn { background: none; border: 0; color: #fff; font-size: 16px; cursor: pointer; padding: 4px 8px; border-radius: 6px; }
+.icon-btn:hover { background: rgba(255,255,255,.15); }
+.chat-body { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.chat-hint { margin: auto; color: var(--muted); text-align: center; font-size: .9rem; }
+.bubble { max-width: 85%; padding: 9px 13px; border-radius: 14px; white-space: pre-wrap; word-wrap: break-word; }
+.bubble.user { align-self: flex-end; background: var(--primary); color: #fff; border-bottom-right-radius: 4px; }
+.bubble.assistant { align-self: flex-start; background: var(--bubble-bot); border-bottom-left-radius: 4px; }
+.bubble.error { background: var(--red-bg); color: var(--red); }
+.bubble.typing::after { content: "…"; animation: blink 1s infinite; }
+@keyframes blink { 50% { opacity: .2; } }
+.chat-input { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--border); }
+.chat-input textarea { resize: none; max-height: 120px; }
+@media (max-width: 640px) {
+    .grid { grid-template-columns: 1fr; }
+    .topbar { padding: 0 16px; }
+    .chat { right: 0; bottom: 0; width: 100%; height: 100%; max-height: 100%; border-radius: 0; }
+    .list .row { flex-direction: column; }
+    .row-meta { align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="#/">AI Assistant Builder</a>
+    <nav>
+        <a href="#/" id="nav-assistants">Assistants</a>
+        <a href="#/settings" id="nav-settings">Settings</a>
+    </nav>
+</header>
+<main class="container" id="app"></main>
+
+<div id="chat-widget" class="chat hidden" aria-live="polite">
+    <div class="chat-head">
+        <div>
+            <strong id="chat-title">Assistant</strong>
+            <div class="small">Test chat · uses the settings on screen</div>
+        </div>
+        <div>
+            <button type="button" class="icon-btn" id="chat-reset" title="New conversation">↺</button>
+            <button type="button" class="icon-btn" id="chat-close" title="Close">✕</button>
+        </div>
+    </div>
+    <div class="chat-body" id="chat-body"></div>
+    <form class="chat-input" id="chat-form">
+        <textarea id="chat-text" rows="1" placeholder="Type a message…" required></textarea>
+        <button type="submit" class="btn primary" id="chat-send">Send</button>
+    </form>
+</div>
+
+<script type="module">
+import Anthropic from 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@1.8.0/+esm';
+
+const MODELS = {
+    'claude-opus-5-5': 'Claude Opus 5.5 (most capable)',
+    'claude-sonnet-5-5': 'Claude Sonnet 5.5 (fast and capable)',
+    'claude-haiku-5-5': 'Claude Haiku 5.5 (fastest, cheapest)',
+};
+const TONES = { friendly: 'Friendly', professional: 'Professional', casual: 'Casual', formal: 'Formal', enthusiastic: 'Enthusiastic', concise: 'Concise' };
+const EFFORTS = { low: 'Low (fastest, cheapest)', medium: 'Medium (balanced)', high: 'High (most thorough)' };
+const CONFIG_KEYS = ['name', 'system_prompt', 'tone', 'temperature', 'max_tokens', 'effort', 'model'];
+
+// ---------- Storage (this browser only) ----------
+const store = {
+    read(key, fallback) {
+        try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); }
+        catch { return fallback; }
+    },
+    write(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+        catch { return false; }
+    },
+};
+let assistants = store.read('aab.assistants', []);
+let settings = store.read('aab.settings', { apiKey: '', defaultModel: 'claude-opus-5-5' });
+const saveAssistants = () => store.write('aab.assistants', assistants);
+const saveSettings = () => store.write('aab.settings', settings);
+
+const configOf = (a) => Object.fromEntries(CONFIG_KEYS.map((k) => [k, a[k]]));
+const hasUnpublishedChanges = (a) => a.published_config && JSON.stringify(a.published_config) !== JSON.stringify(configOf(a));
+
+// ---------- Helpers ----------
+const app = document.getElementById('app');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const options = (map, selected) => Object.entries(map).map(([v, l]) => `<option value="${v}" ${v === selected ? 'selected' : ''}>${esc(l)}</option>`).join('');
+let flash = null;
+const takeFlash = () => { const f = flash; flash = null; return f ? `<div class="flash ${f.type || ''}">${esc(f.text)}</div>` : ''; };
+const keyWarning = () => settings.apiKey ? '' : `<div class="flash warn">Claude isn't connected yet. <a href="#/settings">Add your Anthropic API key in Settings</a> to test assistants.</div>`;
+const timeAgo = (iso) => {
+    const s = Math.round((Date.now() - new Date(iso)) / 1000);
+    if (s < 60) return 'just now';
+    if (s < 3600) return `${Math.floor(s / 60)} min ago`;
+    if (s < 86400) return `${Math.floor(s / 3600)} h ago`;
+    return new Date(iso).toLocaleDateString();
+};
+const statusBadges = (a) => a.status === 'published'
+    ? `<span class="badge green">Published</span>${hasUnpublishedChanges(a) ? ' <span class="badge amber">Unpublished changes</span>' : ''}`
+    : '<span class="badge">Draft</span>';
+
+function systemPrompt(c) {
+    const parts = [];
+    if (c.name) parts.push(`Your name is ${c.name}.`);
+    if ((c.system_prompt || '').trim()) parts.push(c.system_prompt.trim());
+    parts.push(`Respond in a ${(TONES[c.tone] || c.tone).toLowerCase()} tone.`);
+    return parts.join('\n\n');
+}
+
+function friendlyError(err) {
+    if (err instanceof Anthropic.AuthenticationError) return 'The Anthropic API key is invalid. Check it in Settings.';
+    if (err instanceof Anthropic.PermissionDeniedError) return 'This API key does not have access to the selected model.';
+    if (err instanceof Anthropic.NotFoundError) return 'The selected model was not found. Choose another model.';
+    if (err instanceof Anthropic.RateLimitError) return 'Rate limit reached. Wait a moment and try again.';
+    if (err instanceof Anthropic.APIConnectionError) return 'Could not reach the Claude API. Check your network connection.';
+    if (err instanceof Anthropic.APIError) return `Claude API error: ${err.message}`;
+    return err?.message || String(err);
+}
+
+const client = (key = settings.apiKey) => new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true });
+
+// ---------- Views ----------
+function renderList() {
+    const rows = [...assistants].sort((a, b) => b.created_at.localeCompare(a.created_at)).map((a) => `
+        <a class="row" href="#/assistants/${a.id}">
+            <div>
+                <strong>${esc(a.name)}</strong>
+                <div class="muted">${esc((a.system_prompt || 'No system prompt').slice(0, 110))}${(a.system_prompt || '').length > 110 ? '…' : ''}</div>
+            </div>
+            <div class="row-meta">
+                <div>${statusBadges(a)}</div>
+                <span class="muted small">${esc(TONES[a.tone])} · ${Number(a.max_tokens).toLocaleString()} tokens</span>
+            </div>
+        </a>`).join('');
+
+    app.innerHTML = `${takeFlash()}${keyWarning()}
+        <div class="page-head"><h1>Assistants</h1><a href="#/assistants/new" class="btn primary">New assistant</a></div>
+        ${assistants.length ? `<div class="card list">${rows}</div>` : `
+            <div class="card empty"><p>No assistants yet.</p><a href="#/assistants/new" class="btn primary">Create your first assistant</a></div>`}`;
+}
+
+function renderEditor(id) {
+    const existing = assistants.find((a) => a.id === id);
+    if (id !== 'new' && !existing) { location.hash = '#/'; return; }
+    const a = existing || { name: '', system_prompt: '', tone: 'friendly', temperature: 1, max_tokens: 1024, effort: 'medium', model: '', status: 'draft' };
+
+    app.innerHTML = `${takeFlash()}${keyWarning()}
+        <div class="page-head"><div>
+            <a href="#/" class="muted small">← All assistants</a>
+            <h1>${existing ? esc(a.name) : 'New assistant'}</h1>
+            ${existing ? `<div class="muted small">${statusBadges(a)} ${a.published_at ? timeAgo(a.published_at) : ''}</div>` : ''}
+        </div></div>
+        <form id="assistant-form" class="card form" novalidate>
+            <div id="form-errors"></div>
+            <label><span>Name</span>
+                <input type="text" name="name" value="${esc(a.name)}" maxlength="100" placeholder="e.g. Support Assistant"></label>
+            <label><span>System prompt</span>
+                <textarea name="system_prompt" rows="10" maxlength="20000" placeholder="You are a helpful assistant for Acme Inc. Answer questions about our products…">${esc(a.system_prompt)}</textarea>
+                <small class="muted">Instructions that define who the assistant is and how it should behave.</small></label>
+            <div class="grid">
+                <label><span>Tone</span><select name="tone">${options(TONES, a.tone)}</select></label>
+                <label><span>Token limit</span>
+                    <input type="number" name="max_tokens" min="16" max="64000" value="${a.max_tokens}">
+                    <small class="muted">Maximum length of each reply (16 to 64,000).</small></label>
+                <label><span>Effort</span><select name="effort">${options(EFFORTS, a.effort)}</select>
+                    <small class="muted">How much thinking Claude does before replying.</small></label>
+                <label><span>Model</span><select name="model">
+                    <option value="">Default from Settings (${esc(MODELS[settings.defaultModel])})</option>${options(MODELS, a.model)}</select></label>
+            </div>
+            <label><span>Temperature <output id="temp-value">${Number(a.temperature).toFixed(2)}</output></span>
+                <input type="range" name="temperature" min="0" max="1" step="0.05" value="${a.temperature}">
+                <small class="muted">Saved with the assistant, but not sent to Claude: the current Claude API no longer accepts temperature on any model. Use Effort and the system prompt to shape replies.</small></label>
+            <div class="actions">
+                <button type="submit" value="save" class="btn">Save</button>
+                <button type="submit" value="publish" class="btn primary">${a.status === 'published' ? 'Save &amp; republish' : 'Publish'}</button>
+                <button type="button" class="btn accent" id="open-chat">Test</button>
+            </div>
+        </form>
+        ${existing ? `<div class="danger-zone"><button type="button" class="btn link danger" id="delete">Delete assistant</button></div>` : ''}`;
+
+    const form = document.getElementById('assistant-form');
+    form.temperature.addEventListener('input', () => { document.getElementById('temp-value').value = Number(form.temperature.value).toFixed(2); });
+    document.getElementById('open-chat').addEventListener('click', () => openChat(() => readForm(form)));
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const data = readForm(form);
+        const errors = validate(data);
+        if (errors.length) {
+            document.getElementById('form-errors').innerHTML = `<div class="flash error">${errors.map((x) => `<div>${esc(x)}</div>`).join('')}</div>`;
+            return;
+        }
+        const now = new Date().toISOString();
+        let target = existing;
+        if (!target) {
+            target = { id: crypto.randomUUID(), status: 'draft', published_config: null, published_at: null, created_at: now };
+            assistants.push(target);
+        }
+        Object.assign(target, data, { updated_at: now });
+        if (e.submitter?.value === 'publish') {
+            target.published_config = configOf(target);
+            target.published_at = now;
+            target.status = 'published';
+        }
+        const ok = saveAssistants();
+        flash = ok
+            ? { text: e.submitter?.value === 'publish' ? 'Assistant saved and published.' : 'Assistant saved.' }
+            : { type: 'warn', text: 'Saved for this visit only: this browser is blocking local storage.' };
+        if (location.hash === `#/assistants/${target.id}`) route(); else location.hash = `#/assistants/${target.id}`;
+    });
+
+    document.getElementById('delete')?.addEventListener('click', () => {
+        if (!confirm('Delete this assistant?')) return;
+        assistants = assistants.filter((x) => x.id !== id);
+        saveAssistants();
+        flash = { text: 'Assistant deleted.' };
+        location.hash = '#/';
+    });
+}
+
+function readForm(f) {
+    return {
+        name: f.name.value.trim(),
+        system_prompt: f.system_prompt.value,
+        tone: f.tone.value,
+        temperature: Number(f.temperature.value),
+        max_tokens: parseInt(f.max_tokens.value, 10),
+        effort: f.effort.value,
+        model: f.model.value,
+    };
+}
+
+function validate(d) {
+    const errors = [];
+    if (!d.name) errors.push('The name field is required.');
+    if (!Number.isInteger(d.max_tokens) || d.max_tokens < 16 || d.max_tokens > 64000) errors.push('The token limit must be between 16 and 64,000.');
+    return errors;
+}
+
+function renderSettings() {
+    const k = settings.apiKey;
+    const masked = k ? `${k.slice(0, 10)}…${k.slice(-4)}` : '';
+    app.innerHTML = `${takeFlash()}
+        <div class="page-head"><h1>Settings</h1></div>
+        <form id="settings-form" class="card form">
+            <div class="integration-head">
+                <div><h2>Claude integration</h2><p class="muted">Connect your Anthropic account so your assistants can reply with Claude.</p></div>
+                ${k ? '<span class="badge green">API key saved</span>' : '<span class="badge">Not connected</span>'}
+            </div>
+            <div id="settings-errors"></div>
+            <label><span>Anthropic API key</span>
+                <input type="password" name="apiKey" autocomplete="off" placeholder="${k ? `Saved: ${esc(masked)} (leave blank to keep)` : 'sk-ant-…'}">
+                <small class="muted">Create a key at <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a>.
+                This standalone page keeps the key in this browser's local storage and sends it straight to Anthropic. Only use it on your own computer.</small></label>
+            <label><span>Default model</span><select name="defaultModel">${options(MODELS, settings.defaultModel)}</select>
+                <small class="muted">Used by assistants that don't pick their own model.</small></label>
+            <div class="actions">
+                <button type="submit" value="save" class="btn primary">Save settings</button>
+                <button type="submit" value="test" class="btn">Test connection</button>
+            </div>
+        </form>
+        ${k ? '<div class="danger-zone"><button type="button" class="btn link danger" id="disconnect">Disconnect Claude (remove saved key)</button></div>' : ''}`;
+
+    const form = document.getElementById('settings-form');
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const newKey = form.apiKey.value.trim();
+        const key = newKey || settings.apiKey;
+        const model = form.defaultModel.value;
+        const errBox = document.getElementById('settings-errors');
+        errBox.innerHTML = '';
+
+        if (e.submitter?.value === 'test') {
+            if (!key) { errBox.innerHTML = '<div class="flash error">Enter an API key to test.</div>'; return; }
+            e.submitter.disabled = true;
+            e.submitter.textContent = 'Testing…';
+            try {
+                await client(key).messages.create({
+                    model, max_tokens: 16, output_config: { effort: 'low' },
+                    messages: [{ role: 'user', content: 'Reply with OK.' }],
+                });
+            } catch (err) {
+                errBox.innerHTML = `<div class="flash error">Connection failed: ${esc(friendlyError(err))}</div>`;
+                e.submitter.disabled = false;
+                e.submitter.textContent = 'Test connection';
+                return;
+            }
+        }
+        if (newKey) settings.apiKey = newKey;
+        settings.defaultModel = model;
+        saveSettings();
+        flash = { text: e.submitter?.value === 'test' ? 'Connection works. Settings saved.' : 'Settings saved.' };
+        renderSettings();
+    });
+    document.getElementById('disconnect')?.addEventListener('click', () => {
+        if (!confirm('Remove the saved API key?')) return;
+        settings.apiKey = '';
+        saveSettings();
+        flash = { text: 'Claude API key removed.' };
+        renderSettings();
+    });
+}
+
+// ---------- Chat widget ----------
+const widget = document.getElementById('chat-widget');
+const chatBody = document.getElementById('chat-body');
+const chatForm = document.getElementById('chat-form');
+const chatInput = document.getElementById('chat-text');
+const chatSend = document.getElementById('chat-send');
+let history = [];
+let busy = false;
+let getConfig = null;
+
+const resetChat = () => { history = []; chatBody.innerHTML = '<div class="chat-hint">Say hello to start testing your assistant.</div>'; };
+resetChat();
+
+function openChat(configFn) {
+    getConfig = configFn;
+    document.getElementById('chat-title').textContent = configFn().name || 'Assistant';
+    widget.classList.remove('hidden');
+    chatInput.focus();
+}
+function closeChat() { widget.classList.add('hidden'); }
+document.getElementById('chat-close').addEventListener('click', closeChat);
+document.getElementById('chat-reset').addEventListener('click', () => { if (!busy) resetChat(); });
+
+function bubble(role, text) {
+    chatBody.querySelector('.chat-hint')?.remove();
+    const el = document.createElement('div');
+    el.className = `bubble ${role}`;
+    el.textContent = text;
+    chatBody.appendChild(el);
+    chatBody.scrollTop = chatBody.scrollHeight;
+    return el;
+}
+
+chatInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); chatForm.requestSubmit(); }
+});
+
+chatForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const text = chatInput.value.trim();
+    if (!text || busy) return;
+
+    busy = true;
+    chatSend.disabled = true;
+    chatInput.value = '';
+    bubble('user', text);
+    history.push({ role: 'user', content: text });
+    const reply = bubble('assistant', '');
+    reply.classList.add('typing');
+    let full = '';
+
+    try {
+        if (!settings.apiKey) throw new Error('Claude is not connected. Add your Anthropic API key in Settings.');
+        const c = getConfig();
+        const maxTokens = Math.max(16, Math.min(64000, Number.isInteger(c.max_tokens) ? c.max_tokens : 1024));
+
+        // Temperature is not sent: the current Claude API rejects it on every model.
+        // Server-side fallbacks retry on a substitute model if the chosen one declines.
+        const stream = client().beta.messages.stream({
+            model: c.model || settings.defaultModel,
+            max_tokens: maxTokens,
+            system: systemPrompt(c),
+            messages: history,
+            output_config: { effort: c.effort || 'medium' },
+            fallbacks: 'default',
+            betas: ['server-side-fallback-2026-07-01'],
+        });
+        for await (const event of stream) {
+            if (event.type === 'content_block_delta' && event.delta.type === 'text_delta') {
+                full += event.delta.text;
+                reply.classList.remove('typing');
+                reply.textContent = full;
+                chatBody.scrollTop = chatBody.scrollHeight;
+            }
+        }
+        const final = await stream.finalMessage();
+        reply.classList.remove('typing');
+
+        if (final.stop_reason === 'refusal') {
+            reply.textContent = full + (full ? '\n\n' : '') + '[Claude declined to answer this request.]';
+            history.pop();
+        } else {
+            if (final.stop_reason === 'max_tokens') {
+                reply.textContent = full + '\n\n[Reply cut off: it reached the token limit. Raise the token limit in the assistant settings.]';
+            }
+            history.push({ role: 'assistant', content: full || '(empty reply)' });
+        }
+    } catch (err) {
+        reply.classList.remove('typing');
+        reply.classList.add('error');
+        reply.textContent = `Error: ${friendlyError(err)}`;
+        history.pop(); // let the user retry
+    } finally {
+        busy = false;
+        chatSend.disabled = false;
+        chatInput.focus();
+    }
+});
+
+// ---------- Router ----------
+function route() {
+    const hash = location.hash || '#/';
+    const onSettings = hash.startsWith('#/settings');
+    document.getElementById('nav-assistants').classList.toggle('active', !onSettings);
+    document.getElementById('nav-settings').classList.toggle('active', onSettings);
+
+    const m = hash.match(/^#\/assistants\/(.+)$/);
+    if (!m) { closeChat(); resetChat(); }
+    if (onSettings) renderSettings();
+    else if (m) renderEditor(m[1]);
+    else renderList();
+}
+let lastAssistant = null;
+window.addEventListener('hashchange', () => {
+    const m = location.hash.match(/^#\/assistants\/(.+)$/);
+    if (m && m[1] !== lastAssistant) { closeChat(); resetChat(); }
+    lastAssistant = m ? m[1] : null;
+    route();
+});
+lastAssistant = (location.hash.match(/^#\/assistants\/(.+)$/) || [])[1] || null;
+route();
+</script>
+</body>
+</html>
